@@ -211,6 +211,16 @@
     .pick{min-width:0} .pick .pname,.pick .ptype,.pick .pgo{display:block} .pick .pname{font-size:.92rem}
     .hero{padding-top:28px}
   }
+  /* ---------- language selector ---------- */
+  .langbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:16px 0 0}
+  .langbar label{font-weight:800;color:var(--gold2);font-size:.95rem}
+  .langbar select{height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+  .langbar select:hover,.langbar select:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:2px}
+  #google_translate_element{display:none}
+  .goog-te-banner-frame{display:none !important}
+  body{top:0 !important}
+  .goog-text-highlight{background:none !important;box-shadow:none !important}
+  @media (max-width:760px){.langbar{justify-content:center}}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *{transition:none !important}
@@ -220,9 +230,24 @@
 <body>
 <div class="wrap">
 
+  <div class="langbar notranslate" translate="no">
+    <label for="lang-select">🌐 Language</label>
+    <select id="lang-select" aria-label="Choose language">
+      <option value="en" selected>English</option>
+      <option value="hi">हिन्दी (Hindi)</option>
+      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="ml">മലയാളം (Malayalam)</option>
+      <option value="mr">मराठी (Marathi)</option>
+      <option value="bn">বাংলা (Bengali)</option>
+    </select>
+  </div>
+  <div id="google_translate_element" aria-hidden="true"></div>
+
   <header class="hero">
-    <div class="region">Aranya Region</div>
-    <h1>Aranya Pokedex<span class="thin">Choose Your Partner</span></h1>
+    <div class="region notranslate" translate="no">Aranya Region</div>
+    <h1><span class="notranslate" translate="no">Aranya Pokedex</span><span class="thin">Choose Your Partner</span></h1>
     <p>All <b>125 Fakemon</b> of the Aranya region, plus 11 Apex forms. Tap any card for its full level-up moves, ability and evolution. Moves unlock as it levels up — choose any 4 for battle. Tap a move to see what it does.</p>
 
     <div class="social">
@@ -279,7 +304,7 @@
     <div class="info">
       <button class="close" id="d-close" type="button" aria-label="Close">✕</button>
       <div class="dnum" id="d-num"></div>
-      <h2 id="d-name"></h2>
+      <h2 id="d-name" class="notranslate" translate="no"></h2>
       <div class="types" id="d-types"></div>
       <div class="dstage" id="d-stage"></div>
       <div class="dgrid">
@@ -351,7 +376,7 @@ function cardHTML(m){
   return '<button class="card' + (m.stage === "Apex" ? " apex" : "") + '" type="button" data-open="' + idx + '" aria-label="View ' + m.name + ' details">'
     + '<span class="plate"><img src="' + imgOf(m) + '" alt="' + m.name + '" loading="lazy" />'
     + '<span class="num">#' + m.num + '</span><span class="stage">' + m.stage + '</span></span>'
-    + '<h3>' + m.name + '</h3>'
+    + '<h3 class="notranslate" translate="no">' + m.name + '</h3>'
     + '<span class="types">' + typeChips(m.types) + '</span>'
     + '<span class="stats"><span><b>' + (m.category || "") + '</b></span><span>Ability <b>' + (m.ability || "") + '</b></span><span>Height <b>' + fmtHW(m.height,'m') + '</b></span><span>Weight <b>' + fmtHW(m.weight,'kg') + '</b></span></span>'
     + '</button>';
@@ -364,7 +389,7 @@ function render(){
     shown += members.length;
     html += '<section class="line ' + line.id + '" id="line-' + line.id + '">'
       + '<div class="line-head"><h2>' + line.title + '</h2><span class="tag">' + line.tag + '</span>'
-      + '<span class="path">' + line.members.map(function(m){ return m.name; }).join(" → ") + '</span></div>'
+      + '<span class="path notranslate" translate="no">' + line.members.map(function(m){ return m.name; }).join(" → ") + '</span></div>'
       + '<div class="chain">' + members.map(cardHTML).join("") + '</div></section>';
   });
   linesEl.innerHTML = html;
@@ -377,7 +402,7 @@ document.getElementById("picks").innerHTML = LINES.slice(0,3).map(function(line)
   var m = line.members[0];
   return '<button class="pick ' + line.id + '" type="button" data-open="' + ALL.indexOf(m) + '">'
     + '<img src="' + imgOf(m) + '" alt="' + m.name + '" />'
-    + '<span class="pname">' + m.name + '</span>'
+    + '<span class="pname notranslate" translate="no">' + m.name + '</span>'
     + '<span class="ptype">' + m.types.join(" / ") + '</span>'
     + '<span class="pgo">See full evolution ↓</span></button>';
 }).join("");
@@ -445,7 +470,7 @@ function openDetail(idx){
     return (i ? '<span class="evo-arrow" aria-hidden="true">→</span>' : "")
       + '<button class="evo-btn" type="button" data-open="' + ALL.indexOf(e) + '"'
       + (e === m ? ' aria-current="true"' : "") + '><img src="' + e.img + '" alt="" />'
-      + '<span>' + e.name + '</span></button>';
+      + '<span class="notranslate" translate="no">' + e.name + '</span></button>';
   }).join("");
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
@@ -460,6 +485,80 @@ document.getElementById("d-next").addEventListener("click", function(){ openDeta
 dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
 
 render();
+</script>
+
+<script>
+/* Language selector: default English. Google Translate widget translates the
+   whole page (cards, descriptions, moves, dialog) when a language is chosen.
+   Fakemon names carry class="notranslate" so they stay as-is. */
+(function(){
+  var LANGS = ["en","hi","kn","te","ta","ml","mr","bn"];
+  var PLACEHOLDER = {
+    en:"Search name, number or category… e.g. Solastra or 125",
+    hi:"नाम, नंबर या श्रेणी खोजें… जैसे Solastra या 125",
+    kn:"ಹೆಸರು, ಸಂಖ್ಯೆ ಅಥವಾ ವರ್ಗ ಹುಡುಕಿ… ಉದಾ. Solastra ಅಥವಾ 125",
+    te:"పేరు, నంబర్ లేదా వర్గం వెతకండి… ఉదా. Solastra లేదా 125",
+    ta:"பெயர், எண் அல்லது வகையைத் தேடுங்கள்… எ.கா. Solastra அல்லது 125",
+    ml:"പേര്, നമ്പർ അല്ലെങ്കിൽ വിഭാഗം തിരയുക… ഉദാ. Solastra അല്ലെങ്കിൽ 125",
+    mr:"नाव, क्रमांक किंवा श्रेणी शोधा… उदा. Solastra किंवा 125",
+    bn:"নাম, নম্বর বা বিভাগ খুঁজুন… যেমন Solastra বা 125"
+  };
+  var select = document.getElementById("lang-select");
+  var saved = "en";
+  try { saved = localStorage.getItem("aranya-lang") || "en"; } catch(e){}
+  if (LANGS.indexOf(saved) < 0) saved = "en";
+  select.value = saved;
+
+  function setCookie(lang){
+    var host = location.hostname;
+    var domains = ["", host, "." + host];
+    domains.forEach(function(d){
+      var base = "googtrans=" + (lang === "en" ? "" : "/en/" + lang) + ";path=/";
+      if (lang === "en") base += ";expires=Thu, 01 Jan 1970 00:00:00 GMT";
+      document.cookie = base + (d ? ";domain=" + d : "");
+    });
+  }
+  function applyPlaceholder(lang){
+    var input = document.getElementById("search");
+    if (input && PLACEHOLDER[lang]) input.placeholder = PLACEHOLDER[lang];
+    document.documentElement.lang = lang;
+  }
+  applyPlaceholder(saved);
+  if (saved !== "en") setCookie(saved);
+
+  window.googleTranslateElementInit = function(){
+    new google.translate.TranslateElement({
+      pageLanguage: "en",
+      includedLanguages: "en,hi,kn,te,ta,ml,mr,bn",
+      autoDisplay: false
+    }, "google_translate_element");
+  };
+  var gt = document.createElement("script");
+  gt.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+  gt.async = true;
+  document.body.appendChild(gt);
+
+  select.addEventListener("change", function(){
+    var lang = select.value;
+    try { localStorage.setItem("aranya-lang", lang); } catch(e){}
+    setCookie(lang);
+    applyPlaceholder(lang);
+    if (lang === "en") { location.reload(); return; }
+    var combo = document.querySelector(".goog-te-combo");
+    if (combo) {
+      combo.value = lang;
+      combo.dispatchEvent(new Event("change"));
+      /* If the widget did not switch (e.g. first load race), reload so the
+         googtrans cookie makes it translate on load. */
+      setTimeout(function(){
+        if (!document.documentElement.classList.contains("translated-ltr") &&
+            !document.documentElement.classList.contains("translated-rtl")) location.reload();
+      }, 1500);
+    } else {
+      location.reload();
+    }
+  });
+})();
 </script>
 </body>
 </html>
